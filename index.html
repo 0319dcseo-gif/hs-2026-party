@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>화성체험교육센터 2026 송년회 — 음악 퀴즈 & 실시간 점수판</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-2: #111827;
+    --card: #162033;
+    --card-2: #1e293b;
+    --border: #2e3d56;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-2: #fbbf24;
+    --gold-bg: rgba(245, 158, 11, 0.14);
+    --blue: #3b82f6;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    overflow-x: hidden;
+    font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    background: radial-gradient(circle at 15% 0%, #172554 0%, var(--bg) 48%, #070b14 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header (no backdrop-filter so position:fixed children anchor to viewport!) */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(11, 17, 32, 0.98);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--gold), #d97706);
+    display: grid; place-items: center; font-size: 18px; color: #0f172a;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+  }
+  .brand-text { min-width: 0; }
+  .brand h1 { margin: 0; font-size: 15px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { margin: 1px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  nav.tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); border-color: #475569; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0b1120;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+  }
+  .hdr-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .icon-btn.on { border-color: var(--gold); color: var(--gold-2); background: var(--gold-bg); }
+  .btn-label-short { display: none; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 14px 16px 36px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .notice-bar {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  /* Music Quiz Layout */
+  .quiz-layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-hdr {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .panel-hdr h2 { margin: 0; font-size: 14px; }
+  .filter-bar { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .pill.gold.active { background: var(--gold); color: #0b1120; border-color: var(--gold); }
+
+  .song-list { max-height: 600px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .song-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: var(--bg-2);
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .song-item.selected { background: rgba(59, 130, 246, 0.18); border-color: var(--blue); }
+  .song-item.done { opacity: 0.62; }
+  .song-num {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--card-2);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 800; color: var(--gold-2); flex-shrink: 0;
+  }
+  .song-info { flex: 1; min-width: 0; }
+  .song-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .song-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; align-items: center; }
+  .tag {
+    display: inline-block; padding: 1px 6px; border-radius: 5px;
+    font-size: 10.5px; font-weight: 700; background: #1e3a8a; color: #bfdbfe;
+  }
+  .tag.bonus { background: #78350f; color: #fde68a; }
+  .tag.done { background: #064e3b; color: #a7f3d0; }
+  .cut-badge { font-size: 11.5px; font-weight: 700; color: var(--gold-2); flex-shrink: 0; }
+
+  /* Stage */
+  .stage-body { padding: 16px; }
+  .stage-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stage-title-wrap { flex: 1; min-width: 200px; }
+  .stage-title-wrap .decade-big {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800;
+    background: var(--gold-bg); color: var(--gold-2);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    margin-bottom: 5px;
+  }
+  .stage-title-wrap h3 { margin: 0; font-size: 22px; letter-spacing: -0.4px; line-height: 1.25; }
+  .stage-sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .stage-nav-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; width: 100%; margin-top: 8px; }
+  .song-select {
+    flex: 1; min-width: 140px;
+    background: var(--bg-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; font-size: 13px; font-weight: 700; font-family: inherit;
+  }
+
+  /* Player box with strict z-index isolation so mask NEVER escapes above header */
+  .player-box {
+    position: relative;
+    isolation: isolate;
+    z-index: 1;
+    width: 100%;
+    height: 300px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #020617;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  #yt-player-wrap, #yt-player, #yt-player-wrap iframe { width: 100%; height: 100%; display: block; border: 0; }
+  .player-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: radial-gradient(circle at center, #1e293b 0%, #090d19 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    text-align: center;
+    transition: opacity 0.22s;
+  }
+  .player-mask.hidden { opacity: 0; pointer-events: none; }
+  .eq { display: flex; align-items: flex-end; gap: 6px; height: 48px; }
+  .eq span {
+    width: 8px; height: 12px; border-radius: 999px;
+    background: linear-gradient(to top, var(--blue), var(--gold-2));
+    transition: height 0.2s;
+  }
+  .eq.playing span { animation: eqBounce 0.55s ease-in-out infinite alternate; }
+  .eq.playing span:nth-child(2) { animation-delay: 0.1s; }
+  .eq.playing span:nth-child(3) { animation-delay: 0.22s; }
+  .eq.playing span:nth-child(4) { animation-delay: 0.05s; }
+  .eq.playing span:nth-child(5) { animation-delay: 0.28s; }
+  .eq.playing span:nth-child(6) { animation-delay: 0.16s; }
+  .eq.playing span:nth-child(7) { animation-delay: 0.34s; }
+  @keyframes eqBounce { from { height: 10px; } to { height: 46px; } }
+  .mask-status { font-size: 16.5px; font-weight: 800; letter-spacing: -0.2px; }
+  .mask-sub { font-size: 12px; color: var(--muted); line-height: 1.4; max-width: 320px; }
+  .cut-progress-wrap { width: min(260px, 85%); height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+  .cut-progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold-2)); transition: width 0.06s linear; }
+  .mask-help-btns { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .mask-help-btns.show { display: flex; }
+
+  /* Buttons */
+  .ctrl-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .ctrl-row .span-2 { grid-column: span 2; }
+  @media (min-width: 769px) {
+    .ctrl-row { display: flex; flex-wrap: wrap; }
+  }
+  .btn {
+    border: none;
+    border-radius: 11px;
+    padding: 12px 15px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s, filter 0.15s;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; font-size: 15px; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-rose { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+  .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 8px 12px; min-height: 38px; font-size: 12.5px; border-radius: 9px; }
+
+  /* Answer card */
+  .answer-card {
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: var(--bg-2);
+    border: 1px dashed var(--border);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .answer-card.revealed { border-style: solid; border-color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+  .ans-text { font-size: 18px; font-weight: 800; color: #a7f3d0; }
+  .ans-hidden { font-size: 13.5px; color: var(--muted); font-weight: 700; }
+
+  /* Quick Award Bar */
+  .award-bar {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+  }
+  .award-bar-title {
+    font-size: 12.5px; font-weight: 700; color: var(--gold-2);
+    margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 4px 10px;
+  }
+  .award-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  .util-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); }
+  .sfx-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Scoreboard */
+  .leaderboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .lb-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .lb-card.first {
+    border-color: var(--gold);
+    background: linear-gradient(160deg, rgba(245, 158, 11, 0.2), var(--card));
+    box-shadow: 0 4px 18px rgba(245, 158, 11, 0.16);
+  }
+  .lb-rank { font-size: 11.5px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
+  .lb-card.first .lb-rank { color: var(--gold-2); }
+  .lb-name { font-size: 15px; font-weight: 800; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-score { font-size: 24px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; }
+  .lb-card.first .lb-score { color: var(--gold-2); }
+  .lb-perk {
+    display: inline-block; margin-top: 3px; padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; background: var(--gold); color: #0b1120;
+  }
+
+  /* Desktop Score Table */
+  .score-table-wrap { overflow-x: auto; }
+  table.score-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  table.score-table th, table.score-table td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: center; }
+  table.score-table th { background: rgba(15, 23, 42, 0.7); font-size: 13px; color: #cbd5e1; }
+  .team-name-input {
+    width: 124px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 7px; padding: 6px 8px; font-size: 13.5px; font-weight: 700; font-family: inherit; text-align: center;
+  }
+  .cell-ctrl { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .score-num-input {
+    width: 68px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 7px; padding: 5px 6px; font-size: 14px; font-weight: 800; text-align: center; font-family: inherit;
+  }
+  .mini-btns { display: flex; gap: 4px; }
+  .mini-btn {
+    border: 1px solid var(--border); background: var(--card-2); color: #cbd5e1;
+    border-radius: 6px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .mini-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .mini-btn.neg:hover { background: var(--rose); border-color: var(--rose); }
+  .total-cell { font-size: 22px; font-weight: 900; color: var(--gold-2); }
+
+  /* Mobile Score Card View (shown only <= 768px) */
+  .mobile-score-view { display: none; padding: 12px; }
+  .mobile-cat-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+  .mobile-cat-pills .pill { flex-shrink: 0; padding: 8px 13px; font-size: 13px; }
+  .m-team-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .m-team-card.first { border-color: var(--gold); }
+  .m-team-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .m-rank-pill {
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 900;
+    background: var(--card-2); color: var(--muted); white-space: nowrap; flex-shrink: 0;
+  }
+  .m-team-card.first .m-rank-pill { background: var(--gold); color: #0b1120; }
+  .m-team-name { flex: 1; min-width: 0; width: auto !important; text-align: left !important; }
+  .m-team-scores { text-align: right; flex-shrink: 0; }
+  .m-cat-val { font-size: 18px; font-weight: 900; color: var(--text); }
+  .m-total-val { font-size: 11px; color: var(--gold-2); font-weight: 700; }
+  .m-btn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .m-score-btn {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .m-score-btn.neg { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+  .m-score-btn.pos { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.45); color: #bfdbfe; }
+  .m-score-btn.big { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); color: var(--gold-2); }
+
+  /* Fullscreen Projector Overlay */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(circle at center, #172554 0%, #060913 100%);
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+  }
+  .overlay.open { display: flex; }
+  .overlay h2 { font-size: clamp(22px, 5vw, 38px); margin: 0 0 8px; color: var(--gold-2); text-align: center; }
+  .overlay .sub { color: #cbd5e1; font-size: 14px; margin-bottom: 20px; text-align: center; }
+  .big-board { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
+  .big-row {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(30, 41, 59, 0.85); border: 1px solid var(--border);
+    border-radius: 14px; padding: 13px 18px;
+  }
+  .big-row.first { background: linear-gradient(90deg, rgba(245, 158, 11, 0.3), rgba(30, 41, 59, 0.92)); border-color: var(--gold); }
+  .big-rank { font-size: 22px; font-weight: 900; width: 54px; text-align: center; color: var(--gold-2); flex-shrink: 0; }
+  .big-name { font-size: 20px; font-weight: 800; flex: 1; min-width: 0; }
+  .big-score { font-size: 26px; font-weight: 900; color: var(--gold-2); flex-shrink: 0; }
+  .big-close { position: fixed; top: 14px; right: 14px; }
+
+  /* Cue sheet & Timer */
+  .cue-grid { display: grid; grid-template-columns: 1fr 330px; gap: 16px; align-items: start; }
+  .cue-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .cue-item.checked { opacity: 0.5; text-decoration: line-through; }
+  .cue-time { font-weight: 800; color: var(--gold-2); width: 96px; flex-shrink: 0; font-size: 12.5px; }
+  .timer-display {
+    font-size: 52px; font-weight: 900; text-align: center; letter-spacing: 2px;
+    color: var(--gold-2); padding: 14px 0; font-variant-numeric: tabular-nums;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 110;
+    background: rgba(0, 0, 0, 0.72); display: none; place-items: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .field input {
+    width: 100%; background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 9px; padding: 10px 11px; font-size: 14px; font-family: inherit;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toast {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fde68a; border: 1px solid var(--gold);
+    padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    z-index: 120; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Tablet / Narrow: Put Player ABOVE song list */
+  @media (max-width: 980px) {
+    .quiz-layout { grid-template-columns: 1fr; }
+    .stage-panel { order: -1; }
+    .song-list { max-height: 360px; }
+    .cue-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Mobile Phone (<= 768px): App-like compact header + bottom tab bar + card scoreboard */
+  @media (max-width: 768px) {
+    header { padding: 8px 12px; }
+    .brand p { display: none; }
+    .brand h1 { font-size: 14px; }
+    .btn-label-full { display: none; }
+    .btn-label-short { display: inline; }
+    .icon-btn { padding: 7px 9px; font-size: 12px; min-height: 36px; }
+
+    /* Fixed Bottom Navigation Bar */
+    nav.tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      background: rgba(11, 17, 32, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      min-height: 46px;
+      text-align: center;
+    }
+    main { padding: 10px 10px 88px; }
+    .stage-body { padding: 12px; }
+    .stage-title-wrap h3 { font-size: 19px; }
+
+    /* 16:9 responsive player on mobile */
+    .player-box { height: auto; aspect-ratio: 16 / 9; min-height: 195px; }
+    .mask-status { font-size: 15px; }
+    .eq { height: 36px; }
+    @keyframes eqBounce { from { height: 8px; } to { height: 34px; } }
+
+    .award-btns .btn { flex: 1 1 calc(33.3% - 6px); min-height: 42px; padding: 8px 6px; font-size: 13px; }
+    .sfx-row .btn { min-height: 40px; padding: 7px 10px; }
+
+    /* Compact horizontal leaderboard strip on mobile */
+    .leaderboard {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      gap: 8px;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .leaderboard::-webkit-scrollbar { display: none; }
+    .mobile-cat-pills { scrollbar-width: none; -ms-overflow-style: none; }
+    .mobile-cat-pills::-webkit-scrollbar { display: none; }
+    .lb-card { min-width: 112px; flex-shrink: 0; padding: 9px 10px; }
+    .lb-score { font-size: 20px; }
+    .lb-perk { display: none; }
+
+    /* Swap wide table for mobile card view */
+    .score-table-wrap { display: none; }
+    .mobile-score-view { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">🎉</div>
+    <div class="brand-text">
+      <h1>화성센터 2026 송년회</h1>
+      <p>시대별 음악 퀴즈(유튜브 자동 컷) · 실시간 팀 점수판</p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="quiz">🎵 음악퀴즈</button>
+    <button class="tab-btn" data-tab="score">🏆 점수판</button>
+    <button class="tab-btn" data-tab="cue">📋 큐시트</button>
+  </nav>
+  <div class="hdr-actions">
+    <button id="spoilerToggle" class="icon-btn on" title="켜면 목록과 화면에 곡 제목을 숨깁니다">
+      <span class="btn-label-full">🔒 스포일러 방지 ON</span>
+      <span class="btn-label-short">🔒 가림 ON</span>
+    </button>
+    <button id="muteToggle" class="icon-btn">
+      <span class="btn-label-full">🔊 효과음 ON</span>
+      <span class="btn-label-short">🔊</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div id="fileNotice" class="notice-bar">
+    💡 현재 <strong>file://</strong> 경로로 열려 있습니다. 핸드폰에서 유튜브 자동 재생이 막힐 수 있으니, PC에서 <strong>웹앱_실행.bat</strong>을 켜고 화면에 표시된 <strong>Wi-Fi 주소(http://...:8080)</strong>로 핸드폰 브라우저에 접속해 주세요!
+  </div>
+
+  <!-- TAB 1: MUSIC QUIZ -->
+  <section id="tab-quiz" class="tab-panel active">
+    <div class="quiz-layout">
+      <!-- Song List Panel (second on mobile) -->
+      <div class="panel list-panel">
+        <div class="panel-hdr">
+          <h2>🎧 곡 리스트 (<span id="listCount">25</span>곡)</h2>
+          <button id="resetDoneBtn" class="btn btn-dark btn-sm">출제완료 초기화</button>
+        </div>
+        <div class="filter-bar">
+          <div class="pill-row" id="tierFilters">
+            <button class="pill gold active" data-tier="all">전체 (25)</button>
+            <button class="pill gold" data-tier="main">메인 (15)</button>
+            <button class="pill gold" data-tier="bonus">보너스 (10)</button>
+          </div>
+          <div class="pill-row" id="decadeFilters">
+            <button class="pill active" data-decade="all">전 시대</button>
+            <button class="pill" data-decade="1980년대">80s</button>
+            <button class="pill" data-decade="1990년대">90s</button>
+            <button class="pill" data-decade="2000년대">00s</button>
+            <button class="pill" data-decade="2010년대">10s</button>
+            <button class="pill" data-decade="2020년대">20s</button>
+          </div>
+        </div>
+        <div id="songList" class="song-list"></div>
+      </div>
+
+      <!-- Player Stage Panel (FIRST on mobile) -->
+      <div class="panel stage-panel">
+        <div class="stage-body">
+          <div class="stage-top">
+            <div class="stage-title-wrap">
+              <div id="stageDecade" class="decade-big">1980년대 · 메인 #01</div>
+              <h3 id="stageTitle">곡을 선택하세요</h3>
+              <div id="stageSub" class="stage-sub">자동 컷 재생으로 전주를 들려주세요</div>
+            </div>
+            <div class="stage-nav-row">
+              <button id="prevSongBtn" class="btn btn-dark btn-sm">◀ 이전</button>
+              <select id="quickSongSelect" class="song-select" aria-label="곡 빠른 선택"></select>
+              <button id="nextSongBtn" class="btn btn-dark btn-sm">다음 ▶</button>
+              <button id="toggleDoneBtn" class="btn btn-dark btn-sm">✔ 완료</button>
+            </div>
+          </div>
+
+          <div class="player-box">
+            <div id="yt-player-wrap"><div id="yt-player"></div></div>
+            <audio id="localAudio" playsinline style="display:none;"></audio>
+            <div id="playerMask" class="player-mask">
+              <div id="eqBars" class="eq">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div id="maskStatus" class="mask-status">🎧 문제 재생 대기 중</div>
+              <div id="maskSub" class="mask-sub">아래 [문제 듣기] 버튼을 누르면 자동 재생 후 정지합니다</div>
+              <div class="cut-progress-wrap"><div id="cutProgress" class="cut-progress-bar"></div></div>
+              <div id="maskHelpBtns" class="mask-help-btns">
+                <button id="unmaskTapBtn" class="btn btn-gold btn-sm">📺 플레이어 직접 탭</button>
+                <a id="maskOpenYtLink" class="btn btn-dark btn-sm" href="#" target="_blank" rel="noopener">↗ 유튜브 앱 열기</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <button id="playCutBtn" class="btn btn-primary span-2">▶ 문제 듣기 (<span id="cutLabel">1.5</span>초 컷)</button>
+            <button id="playPlusBtn" class="btn btn-gold">+1초 더 듣기</button>
+            <button id="playFullBtn" class="btn btn-emerald">🎧 계속 듣기</button>
+            <button id="stopBtn" class="btn btn-rose">⏹ 정지</button>
+            <button id="revealBtn" class="btn btn-dark">👁 정답 공개</button>
+          </div>
+
+          <div id="answerCard" class="answer-card">
+            <div id="answerText" class="ans-hidden">🔒 정답 가려짐 ([정답 공개] 클릭)</div>
+            <button id="toggleVideoBtn" class="btn btn-dark btn-sm" style="display:none;">📺 영상 보기</button>
+          </div>
+
+          <div class="award-bar">
+            <div class="award-bar-title">
+              <span>⚡ 정답 팀 즉시 점수 부여</span>
+              <span id="awardPtsLabel">클릭 시 [음악퀴즈] +10점</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:7px;">
+              <select id="awardPointsSel" style="background:var(--bg-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-weight:700; font-family:inherit; min-height:38px;">
+                <option value="10">+10점 (기본)</option>
+                <option value="15">+15점 (보너스)</option>
+                <option value="20">+20점 (역전)</option>
+                <option value="5">+5점 (부분)</option>
+              </select>
+              <span style="font-size:11.5px; color:var(--muted);">선택 후 아래 팀 버튼 탭 → 점수판 자동 합산</span>
+            </div>
+            <div id="awardBtns" class="award-btns"></div>
+          </div>
+
+          <div class="util-row">
+            <div class="sfx-row">
+              <button class="btn btn-dark btn-sm" onclick="playSFX('ding')">🔔 딩동댕</button>
+              <button class="btn btn-dark btn-sm" onclick="playSFX('wrong')">❌ 땡</button>
+              <button class="btn btn-dark btn-sm" onclick="playSFX('drum')">🥁 드럼롤</button>
+              <button class="btn btn-dark btn-sm" onclick="playSFX('fanfare')">🎺 팡파레</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="editSongBtn" class="btn btn-dark btn-sm">⚙ 설정</button>
+              <label class="btn btn-dark btn-sm" style="cursor:pointer;">
+                📁 MP3
+                <input id="localFileInput" type="file" accept="audio/*" style="display:none;">
+              </label>
+              <a id="openYtLink" class="btn btn-dark btn-sm" href="#" target="_blank" rel="noopener">↗ 유튜브</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SCOREBOARD -->
+  <section id="tab-score" class="tab-panel">
+    <div id="leaderboard" class="leaderboard"></div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>📊 실시간 팀 점수 입력</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="bigBoardBtn" class="btn btn-gold btn-sm">📺 전광판</button>
+          <button id="addTeamBtn" class="btn btn-dark btn-sm">➕ 팀</button>
+          <button id="remTeamBtn" class="btn btn-dark btn-sm">➖ 팀</button>
+          <button id="exportBtn" class="btn btn-dark btn-sm">💾 백업</button>
+          <label class="btn btn-dark btn-sm" style="cursor:pointer;">
+            📂 복원
+            <input id="importInput" type="file" accept=".json" style="display:none;">
+          </label>
+          <button id="resetScoreBtn" class="btn btn-rose btn-sm">초기화</button>
+        </div>
+      </div>
+
+      <!-- Mobile Card View (<= 768px) -->
+      <div id="mobileScoreView" class="mobile-score-view">
+        <div id="mobileCatPills" class="mobile-cat-pills"></div>
+        <div id="mobileTeamCards"></div>
+      </div>
+
+      <!-- Desktop Table View (> 768px) -->
+      <div class="score-table-wrap">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>팀명 (클릭 수정)</th>
+              <th>시대별 음악퀴즈</th>
+              <th>아재퀴즈</th>
+              <th>아재그림퀴즈</th>
+              <th>개인별 맞춤 퀴즈</th>
+              <th>보너스 / 매너</th>
+              <th>총점</th>
+            </tr>
+          </thead>
+          <tbody id="scoreBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MINI CUE SHEET & TIMER -->
+  <section id="tab-cue" class="tab-panel">
+    <div class="cue-grid">
+      <div class="panel">
+        <div class="panel-hdr">
+          <h2>📋 당일 진행 미니 큐시트</h2>
+          <button id="resetCueBtn" class="btn btn-dark btn-sm">체크 초기화</button>
+        </div>
+        <div id="cueList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr"><h2>⏱ 카운트다운 타이머</h2></div>
+        <div style="padding:16px;">
+          <div id="timerDisplay" class="timer-display">01:00</div>
+          <div class="pill-row" style="justify-content:center; margin-bottom:14px;">
+            <button class="pill" data-sec="30">30초</button>
+            <button class="pill" data-sec="60">1분</button>
+            <button class="pill" data-sec="180">3분</button>
+            <button class="pill" data-sec="300">5분</button>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <button id="timerStartBtn" class="btn btn-primary btn-sm">▶ 시작</button>
+            <button id="timerPauseBtn" class="btn btn-dark btn-sm">⏸ 정지</button>
+            <button id="timerResetBtn" class="btn btn-rose btn-sm">↺ 리셋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FULLSCREEN BIG SCOREBOARD -->
+<div id="bigOverlay" class="overlay">
+  <button id="bigCloseBtn" class="btn btn-dark btn-sm big-close">✕ 닫기</button>
+  <h2>🏆 2026 화성체험교육센터 송년회</h2>
+  <div class="sub">1위 우승팀에게는 럭키드로우 우선 추첨권이 주어집니다!</div>
+  <div id="bigBoard" class="big-board"></div>
+  <div style="margin-top:22px; display:flex; gap:10px;">
+    <button class="btn btn-gold" onclick="playSFX('drum')">🥁 드럼롤</button>
+    <button class="btn btn-emerald" onclick="playSFX('fanfare')">🎺 우승 팡파레</button>
+  </div>
+</div>
+
+<!-- EDIT SONG MODAL -->
+<div id="editModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>⚙ 곡 재생 설정 수정</h3>
+    <div class="field">
+      <label>유튜브 URL 또는 11자리 영상 ID</label>
+      <input id="editYtInput" type="text" placeholder="https://www.youtube.com/watch?v=... 또는 영상 ID">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>재생 시작 시점 (초)</label>
+        <input id="editStartInput" type="number" step="0.5" min="0">
+      </div>
+      <div class="field">
+        <label>자동 컷 길이 (초)</label>
+        <input id="editCutInput" type="number" step="0.5" min="0.5" max="30">
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button id="editResetBtn" class="btn btn-dark btn-sm">기본값</button>
+      <button id="editCancelBtn" class="btn btn-dark btn-sm">취소</button>
+      <button id="editSaveBtn" class="btn btn-primary btn-sm">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const DEFAULT_SONGS = [
+  {
+    "id": 1,
+    "tier": "main",
+    "decade": "1980년대",
+    "title": "어젯밤 이야기",
+    "artist": "소방차",
+    "year": 1987,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "AFioMpYqBvQ"
+  },
+  {
+    "id": 2,
+    "tier": "main",
+    "decade": "1980년대",
+    "title": "빙글빙글",
+    "artist": "나미",
+    "year": 1984,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "MZ5zQd6imuw"
+  },
+  {
+    "id": 3,
+    "tier": "main",
+    "decade": "1980년대",
+    "title": "희망사항",
+    "artist": "변진섭",
+    "year": 1989,
+    "cutSec": 3,
+    "startSec": 0,
+    "videoId": "q8j0bWdKz7Q"
+  },
+  {
+    "id": 4,
+    "tier": "main",
+    "decade": "1990년대",
+    "title": "여름 안에서",
+    "artist": "듀스",
+    "year": 1994,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "-XEHmDMJgwc"
+  },
+  {
+    "id": 5,
+    "tier": "main",
+    "decade": "1990년대",
+    "title": "꿍따리 샤바라",
+    "artist": "클론",
+    "year": 1996,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "qpv9mrrtgZ4"
+  },
+  {
+    "id": 6,
+    "tier": "main",
+    "decade": "1990년대",
+    "title": "Poison",
+    "artist": "엄정화",
+    "year": 1998,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "Nhc37YaXtgw"
+  },
+  {
+    "id": 7,
+    "tier": "main",
+    "decade": "2000년대",
+    "title": "가시",
+    "artist": "버즈",
+    "year": 2005,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "FU5_bepxCLU"
+  },
+  {
+    "id": 8,
+    "tier": "main",
+    "decade": "2000년대",
+    "title": "비밀번호 486",
+    "artist": "윤하",
+    "year": 2007,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "w2xRzPFkMP4"
+  },
+  {
+    "id": 9,
+    "tier": "main",
+    "decade": "2000년대",
+    "title": "Abracadabra",
+    "artist": "브라운 아이드 걸스",
+    "year": 2009,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "MQqDrgkf8-I"
+  },
+  {
+    "id": 10,
+    "tier": "main",
+    "decade": "2010년대",
+    "title": "금요일에 만나요",
+    "artist": "아이유",
+    "year": 2013,
+    "cutSec": 2.5,
+    "startSec": 0,
+    "videoId": "KHKMfZpozQ4"
+  },
+  {
+    "id": 11,
+    "tier": "main",
+    "decade": "2010년대",
+    "title": "으르렁",
+    "artist": "엑소",
+    "year": 2013,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "rjMcJHfzoIs"
+  },
+  {
+    "id": 12,
+    "tier": "main",
+    "decade": "2010년대",
+    "title": "흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야",
+    "artist": "장범준",
+    "year": 2019,
+    "cutSec": 3,
+    "startSec": 0,
+    "videoId": "qLKFq7Rv97o"
+  },
+  {
+    "id": 13,
+    "tier": "main",
+    "decade": "2020년대",
+    "title": "LOVE DIVE",
+    "artist": "아이브",
+    "year": 2022,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "T5rUiS86vt0"
+  },
+  {
+    "id": 14,
+    "tier": "main",
+    "decade": "2020년대",
+    "title": "Ditto",
+    "artist": "뉴진스",
+    "year": 2022,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "6Q2UITMeKpM"
+  },
+  {
+    "id": 15,
+    "tier": "main",
+    "decade": "2020년대",
+    "title": "밤양갱",
+    "artist": "비비",
+    "year": 2024,
+    "cutSec": 2.5,
+    "startSec": 0,
+    "videoId": "smdmEhkIRVc"
+  },
+  {
+    "id": 16,
+    "tier": "bonus",
+    "decade": "1980년대",
+    "title": "단발머리",
+    "artist": "조용필",
+    "year": 1980,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "dReHZp6DKns"
+  },
+  {
+    "id": 17,
+    "tier": "bonus",
+    "decade": "1980년대",
+    "title": "붉은 노을",
+    "artist": "이문세",
+    "year": 1988,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "vO2Ve4nhNtk"
+  },
+  {
+    "id": 18,
+    "tier": "bonus",
+    "decade": "1990년대",
+    "title": "난 알아요",
+    "artist": "서태지와 아이들",
+    "year": 1992,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "0zqjMTVKtaE"
+  },
+  {
+    "id": 19,
+    "tier": "bonus",
+    "decade": "1990년대",
+    "title": "애상",
+    "artist": "쿨",
+    "year": 1998,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "kNXe_HbxiVk"
+  },
+  {
+    "id": 20,
+    "tier": "bonus",
+    "decade": "2000년대",
+    "title": "Tell Me",
+    "artist": "원더걸스",
+    "year": 2007,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "hrc0KWEkifE"
+  },
+  {
+    "id": 21,
+    "tier": "bonus",
+    "decade": "2000년대",
+    "title": "Gee",
+    "artist": "소녀시대",
+    "year": 2009,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "12OHeq-qYwI"
+  },
+  {
+    "id": 22,
+    "tier": "bonus",
+    "decade": "2010년대",
+    "title": "강남스타일",
+    "artist": "싸이",
+    "year": 2012,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "4pJx72N-x6k"
+  },
+  {
+    "id": 23,
+    "tier": "bonus",
+    "decade": "2010년대",
+    "title": "벚꽃 엔딩",
+    "artist": "버스커 버스커",
+    "year": 2012,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "uEsT7K_X7Pw"
+  },
+  {
+    "id": 24,
+    "tier": "bonus",
+    "decade": "2020년대",
+    "title": "APT.",
+    "artist": "로제 & Bruno Mars",
+    "year": 2024,
+    "cutSec": 1.5,
+    "startSec": 0,
+    "videoId": "ekr2nIex040"
+  },
+  {
+    "id": 25,
+    "tier": "bonus",
+    "decade": "2020년대",
+    "title": "Supernova",
+    "artist": "에스파",
+    "year": 2024,
+    "cutSec": 2,
+    "startSec": 0,
+    "videoId": "bkGaDgcDn5I"
+  }
+];
+
+const CUE_ITEMS = [
+  ['16:00~16:10', '오프닝 & 세대통합 팀 편성 / 팀명·구호 정하기'],
+  ['16:10~16:40', '게임 1. 시대별 음악 퀴즈 (메인 15곡 + 보너스 10곡)'],
+  ['16:40~17:05', '게임 2. 아재퀴즈 (별도 준비, 팀전 배점)'],
+  ['17:05~17:30', '게임 3. 아재그림퀴즈 (별도 준비, 동시 오픈 권장)'],
+  ['17:30~17:55', '게임 4. 개인별 맞춤 퀴즈 (별도 준비, 역전 배점)'],
+  ['17:55~18:00', '1부 중간 집계 발표 & 저녁 식사 안내'],
+  ['18:00~19:00', '저녁 식사 및 환담 (2부 상장 정렬·경품 세팅)'],
+  ['19:00~19:25', '2부 ① 전원 개인 시상식 (기제작 상장 4~5명 릴레이 수여)'],
+  ['19:25~19:35', '2부 ② 팀전 최종 시상식 (전광판 공개 · 1~3위 시상)'],
+  ['19:35~19:50', '2부 ③ 럭키드로우 / 경품 추첨 (★ 우승팀 우선 추첨!)'],
+  ['19:50~20:00', '2부 ④ 단체사진 촬영 및 폐회 인사'],
+];
+
+const CATEGORIES = [
+  { key: 'music', label: '음악퀴즈', full: '시대별 음악퀴즈' },
+  { key: 'ajae', label: '아재퀴즈', full: '아재퀴즈' },
+  { key: 'draw', label: '아재그림', full: '아재그림퀴즈' },
+  { key: 'personal', label: '개인맞춤', full: '개인별 맞춤 퀴즈' },
+  { key: 'bonus', label: '보너스', full: '보너스/매너' },
+];
+
+const STORAGE_KEY = 'hs_2026_yearend_v1';
+let state = loadState();
+let filterTier = 'all';
+let filterDecade = 'all';
+let selectedSongId = 1;
+let mobileScoreCat = 'music';
+let revealedIds = {};
+let videoShown = false;
+let spoilerOn = true;
+let muted = false;
+
+const localAudioUrls = {};
+let ytPlayer = null;
+let ytReady = false;
+let pendingVideoId = null;
+let cutTimer = null;
+let extraCutSec = 0;
+
+function loadState() {
+  const fallback = {
+    teams: [
+      { id: 1, name: '1팀', scores: { music: 0, ajae: 0, draw: 0, personal: 0, bonus: 0 } },
+      { id: 2, name: '2팀', scores: { music: 0, ajae: 0, draw: 0, personal: 0, bonus: 0 } },
+      { id: 3, name: '3팀', scores: { music: 0, ajae: 0, draw: 0, personal: 0, bonus: 0 } },
+      { id: 4, name: '4팀', scores: { music: 0, ajae: 0, draw: 0, personal: 0, bonus: 0 } },
+      { id: 5, name: '5팀', scores: { music: 0, ajae: 0, draw: 0, personal: 0, bonus: 0 } },
+    ],
+    songOverrides: {},
+    doneSongs: {},
+    cueDone: {},
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    return { ...fallback, ...JSON.parse(raw) };
+  } catch { return fallback; }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function getSong(id) {
+  const base = DEFAULT_SONGS.find(s => s.id === id) || DEFAULT_SONGS[0];
+  return { ...base, ...(state.songOverrides[id] || {}) };
+}
+function teamTotal(t) { return CATEGORIES.reduce((s, c) => s + (Number(t.scores[c.key]) || 0), 0); }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// Web Audio SFX
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function beep(freq, dur, type = 'triangle', gainVal = 0.16, startOffset = 0) {
+  const ctx = getAudioCtx();
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+  gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + startOffset + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(ctx.currentTime + startOffset); osc.stop(ctx.currentTime + startOffset + dur + 0.02);
+}
+function playSFX(kind) {
+  if (muted) return;
+  try {
+    if (kind === 'ding') { beep(659.25, 0.25, 'triangle', 0.18, 0); beep(880, 0.45, 'triangle', 0.18, 0.18); }
+    else if (kind === 'wrong') { beep(195, 0.25, 'sawtooth', 0.12, 0); beep(155, 0.35, 'sawtooth', 0.12, 0.22); }
+    else if (kind === 'drum') { for (let i = 0; i < 16; i++) beep(95 + (i % 2) * 18, 0.06, 'triangle', 0.09 + i * 0.004, i * 0.075); beep(130, 0.3, 'sawtooth', 0.12, 1.25); }
+    else if (kind === 'fanfare') { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, i === 3 ? 0.65 : 0.18, 'triangle', 0.17, i * 0.13)); }
+    else if (kind === 'chime') { beep(880, 0.4, 'sine', 0.18, 0); beep(1174.66, 0.6, 'sine', 0.15, 0.22); }
+  } catch {}
+}
+
+if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+  document.getElementById('fileNotice').style.display = 'block';
+}
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (btn.dataset.tab === 'score') renderScoreboard();
+  });
+});
+
+// Header toggles
+document.getElementById('spoilerToggle').addEventListener('click', () => {
+  spoilerOn = !spoilerOn;
+  const el = document.getElementById('spoilerToggle');
+  el.classList.toggle('on', spoilerOn);
+  el.innerHTML = spoilerOn
+    ? '<span class="btn-label-full">🔒 스포일러 방지 ON</span><span class="btn-label-short">🔒 가림 ON</span>'
+    : '<span class="btn-label-full">🔓 스포일러 방지 OFF</span><span class="btn-label-short">🔓 공개</span>';
+  renderSongList();
+  renderQuickSelect();
+  renderStage();
+});
+document.getElementById('muteToggle').addEventListener('click', () => {
+  muted = !muted;
+  const el = document.getElementById('muteToggle');
+  el.innerHTML = muted
+    ? '<span class="btn-label-full">🔇 효과음 OFF</span><span class="btn-label-short">🔇</span>'
+    : '<span class="btn-label-full">🔊 효과음 ON</span><span class="btn-label-short">🔊</span>';
+});
+
+function hideIframeTitleSpoiler() {
+  const ifr = document.querySelector('#yt-player-wrap iframe');
+  if (ifr) {
+    ifr.setAttribute('title', (spoilerOn && !revealedIds[selectedSongId]) ? '음악 퀴즈 플레이어' : getSong(selectedSongId).title);
+  }
+}
+
+// YouTube IFrame API
+window.onYouTubeIframeAPIReady = function () {
+  const vars = { autoplay: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1 };
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    vars.origin = location.origin;
+  }
+  ytPlayer = new YT.Player('yt-player', {
+    height: '100%',
+    width: '100%',
+    videoId: pendingVideoId || getSong(selectedSongId).videoId,
+    playerVars: vars,
+    events: {
+      onReady: () => {
+        ytReady = true;
+        hideIframeTitleSpoiler();
+        if (pendingVideoId) {
+          ytPlayer.cueVideoById({ videoId: pendingVideoId, startSeconds: Number(getSong(selectedSongId).startSec) || 0 });
+          pendingVideoId = null;
+        }
+      },
+      onError: e => {
+        clearInterval(cutTimer);
+        cutTimer = null;
+        setMask('⚠ 유튜브 재생 오류 (' + e.data + ')', '이 영상은 외부 재생이 제한되었습니다. 아래 버튼을 눌러주세요.', false, 0, true);
+      },
+    },
+  });
+};
+
+function stopPlayback(resetMask = true) {
+  clearInterval(cutTimer); cutTimer = null;
+  document.getElementById('localAudio').pause();
+  if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+    try { ytPlayer.pauseVideo(); } catch {}
+  }
+  if (resetMask) setMask('⏹ 재생 정지됨', '다시 듣기 또는 정답 공개 버튼을 눌러주세요', false, 0, false);
+}
+
+function setMask(status, sub, playing, pct, showHelp = false) {
+  document.getElementById('maskStatus').textContent = status;
+  document.getElementById('maskSub').textContent = sub;
+  document.getElementById('eqBars').classList.toggle('playing', Boolean(playing));
+  document.getElementById('cutProgress').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  document.getElementById('maskHelpBtns').classList.toggle('show', Boolean(showHelp));
+}
+
+function playSongSegment(durationSec) {
+  const song = getSong(selectedSongId);
+  const startSec = Number(song.startSec) || 0;
+  clearInterval(cutTimer); cutTimer = null;
+  document.getElementById('maskOpenYtLink').href = song.videoId ? `https://www.youtube.com/watch?v=${song.videoId}` : '#';
+
+  // Local MP3 fallback
+  if (localAudioUrls[song.id]) {
+    const audio = document.getElementById('localAudio');
+    if (audio.src !== localAudioUrls[song.id]) audio.src = localAudioUrls[song.id];
+    audio.currentTime = startSec;
+    audio.play().catch(() => {});
+    if (!durationSec) {
+      setMask('🎧 로컬 MP3 계속 듣는 중', '정지하려면 [정지] 버튼을 누르세요', true, 100, false);
+      return;
+    }
+    setMask(`🎵 재생 중 (${durationSec.toFixed(1)}초 컷)`, '자동 정지 타이머 작동 중...', true, 0, false);
+    cutTimer = setInterval(() => {
+      const elapsed = audio.currentTime - startSec;
+      setMask(`🎵 재생 중 — ${Math.max(0, durationSec - elapsed).toFixed(1)}초 남음`, '정확한 컷 재생 중', true, (elapsed / durationSec) * 100, false);
+      if (elapsed >= durationSec) {
+        audio.pause(); clearInterval(cutTimer); cutTimer = null;
+        setMask(`⏸ ${durationSec.toFixed(1)}초 컷 완료!`, '맞히면 [정답 공개], 어려우면 [+1초 더 듣기]', false, 100, false);
+      }
+    }, 45);
+    return;
+  }
+
+  if (!ytReady || !ytPlayer) {
+    setMask('⏳ 플레이어 로딩 중...', '잠시 후 다시 눌러주세요', false, 0, true);
+    return;
+  }
+  if (!song.videoId) {
+    setMask('⚠ 유튜브 ID 없음', '[⚙ 설정] 또는 [📁 MP3]를 눌러주세요', false, 0, false);
+    return;
+  }
+
+  // Trigger playback synchronously inside user-gesture handler for mobile browsers
+  try {
+    const currentId = ytPlayer.getVideoData ? ytPlayer.getVideoData().video_id : '';
+    if (currentId === song.videoId) {
+      ytPlayer.seekTo(startSec, true);
+      ytPlayer.playVideo();
+    } else {
+      ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: startSec });
+    }
+  } catch {
+    try { ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: startSec }); } catch {}
+  }
+
+  if (!durationSec) {
+    setMask('🎧 하이라이트 계속 듣는 중', '정지하려면 [정지] 버튼을 누르세요', true, 100, false);
+    return;
+  }
+
+  setMask(`⏳ 재생 준비 중... (${durationSec.toFixed(1)}초 컷)`, '소리가 시작되면 그때부터 정확히 측정합니다', true, 0, false);
+  let startTimeAtPlay = null;
+  let waitTicks = 0;
+
+  cutTimer = setInterval(() => {
+    let st = -1, cur = 0;
+    try { st = ytPlayer.getPlayerState(); cur = ytPlayer.getCurrentTime(); } catch {}
+    if (st === 1) {
+      if (startTimeAtPlay === null) startTimeAtPlay = cur;
+      const elapsed = cur - startTimeAtPlay;
+      setMask(`🎵 재생 중 — ${Math.max(0, durationSec - elapsed).toFixed(1)}초 남음`, `${song.decade} · ${durationSec.toFixed(1)}초 자동 컷`, true, (elapsed / durationSec) * 100, false);
+      if (elapsed >= durationSec) {
+        ytPlayer.pauseVideo(); clearInterval(cutTimer); cutTimer = null;
+        setMask(`⏸ ${durationSec.toFixed(1)}초 컷 완료!`, '맞히면 [정답 공개], 어려우면 [+1초 더 듣기]', false, 100, false);
+      }
+    } else {
+      waitTicks++;
+      if (waitTicks === 60) {
+        // After 3 seconds without starting (common mobile autoplay gate)
+        setMask('📱 모바일 자동재생 대기 중', '아래 [플레이어 직접 탭]을 눌러 재생하거나 다시 탭해 주세요', false, 0, true);
+      } else if (waitTicks > 200) {
+        clearInterval(cutTimer); cutTimer = null;
+        setMask('⚠ 재생 응답 없음', '인터넷 상태를 확인하거나 [유튜브 앱 열기]를 이용해 주세요', false, 0, true);
+      }
+    }
+  }, 50);
+}
+
+// Filters
+document.querySelectorAll('#tierFilters .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#tierFilters .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active'); filterTier = p.dataset.tier;
+    renderSongList(); renderQuickSelect();
+  });
+});
+document.querySelectorAll('#decadeFilters .pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('#decadeFilters .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active'); filterDecade = p.dataset.decade;
+    renderSongList(); renderQuickSelect();
+  });
+});
+
+function filteredSongs() {
+  return DEFAULT_SONGS.map(s => getSong(s.id)).filter(s => {
+    if (filterTier !== 'all' && s.tier !== filterTier) return false;
+    if (filterDecade !== 'all' && s.decade !== filterDecade) return false;
+    return true;
+  });
+}
+
+function renderQuickSelect() {
+  const sel = document.getElementById('quickSongSelect');
+  sel.innerHTML = '';
+  filteredSongs().forEach(s => {
+    const rev = Boolean(revealedIds[s.id]);
+    const hide = spoilerOn && !rev;
+    const no = s.tier === 'bonus' ? 'B' + (s.id - 15) : '#' + String(s.id).padStart(2, '0');
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${no} [${s.decade.replace('년대','s')}] ${hide ? '정답 가림' : s.title} (${s.cutSec}초)${state.doneSongs[s.id] ? ' ✓' : ''}`;
+    if (s.id === selectedSongId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+document.getElementById('quickSongSelect').addEventListener('change', e => selectSong(Number(e.target.value)));
+
+function renderSongList() {
+  const list = filteredSongs();
+  document.getElementById('listCount').textContent = list.length;
+  const wrap = document.getElementById('songList');
+  wrap.innerHTML = '';
+  list.forEach(s => {
+    const done = Boolean(state.doneSongs[s.id]);
+    const rev = Boolean(revealedIds[s.id]);
+    const hideTitle = spoilerOn && !rev;
+    const item = document.createElement('div');
+    item.className = 'song-item' + (s.id === selectedSongId ? ' selected' : '') + (done ? ' done' : '');
+    item.innerHTML = `
+      <div class="song-num">${s.tier === 'bonus' ? 'B' + (s.id - 15) : String(s.id).padStart(2, '0')}</div>
+      <div class="song-info">
+        <div class="song-title">${hideTitle ? '??? (정답 가림)' : escapeHtml(s.title)}</div>
+        <div class="song-meta">
+          <span class="tag ${s.tier === 'bonus' ? 'bonus' : ''}">${s.decade.replace('년대', 's')}</span>
+          ${done ? '<span class="tag done">완료</span>' : ''}
+          <span>${hideTitle ? '가수 비공개' : escapeHtml(s.artist) + ' (' + s.year + ')'}</span>
+        </div>
+      </div>
+      <div class="cut-badge">${s.cutSec}초${localAudioUrls[s.id] ? ' 💾' : ''}</div>
+    `;
+    item.addEventListener('click', () => {
+      selectSong(s.id);
+      if (window.innerWidth <= 980) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    wrap.appendChild(item);
+  });
+}
+
+function selectSong(id) {
+  stopPlayback(false);
+  selectedSongId = id; extraCutSec = 0; videoShown = false;
+  const song = getSong(id);
+  if (ytReady && ytPlayer && song.videoId && !localAudioUrls[song.id]) {
+    try { ytPlayer.cueVideoById({ videoId: song.videoId, startSeconds: Number(song.startSec) || 0 }); } catch {}
+  } else {
+    pendingVideoId = song.videoId;
+  }
+  renderSongList(); renderQuickSelect(); renderStage();
+  setMask('🎧 문제 재생 대기 중', `${song.decade} · ${song.cutSec}초 컷 준비 완료`, false, 0, false);
+  hideIframeTitleSpoiler();
+}
+
+function renderStage() {
+  const song = getSong(selectedSongId);
+  const rev = Boolean(revealedIds[song.id]);
+  const hide = spoilerOn && !rev;
+  const labelNo = song.tier === 'bonus' ? `보너스 B${song.id - 15}` : `메인 #${String(song.id).padStart(2, '0')}`;
+  document.getElementById('stageDecade').textContent = `${song.decade} · ${labelNo}`;
+  document.getElementById('stageTitle').textContent = hide ? `${song.decade} 퀴즈 (${labelNo})` : song.title;
+  document.getElementById('stageSub').textContent = hide
+    ? `제한 컷: ${song.cutSec}초 ${extraCutSec > 0 ? `(+${extraCutSec}초 연장)` : ''} · 가수+제목 동시 정답!`
+    : `${song.artist} (${song.year}) · 시작 ${song.startSec || 0}초 / 컷 ${song.cutSec}초`;
+  document.getElementById('cutLabel').textContent = (Number(song.cutSec) + extraCutSec).toFixed(1);
+
+  const ansCard = document.getElementById('answerCard');
+  const ansText = document.getElementById('answerText');
+  const toggleVid = document.getElementById('toggleVideoBtn');
+  if (rev) {
+    ansCard.classList.add('revealed');
+    ansText.className = 'ans-text';
+    ansText.textContent = `✅ ${song.title} — ${song.artist} (${song.year})`;
+    toggleVid.style.display = 'inline-flex';
+    toggleVid.textContent = videoShown ? '🔒 영상 가리기' : '📺 영상 보기';
+  } else {
+    ansCard.classList.remove('revealed');
+    ansText.className = 'ans-hidden';
+    ansText.textContent = '🔒 정답 가려짐 ([정답 공개] 클릭)';
+    toggleVid.style.display = 'none';
+  }
+
+  document.getElementById('playerMask').classList.toggle('hidden', videoShown);
+  document.getElementById('toggleDoneBtn').textContent = state.doneSongs[song.id] ? '↩ 취소' : '✔ 완료';
+  const ytHref = song.videoId ? `https://www.youtube.com/watch?v=${song.videoId}` : '#';
+  document.getElementById('openYtLink').href = ytHref;
+  document.getElementById('maskOpenYtLink').href = ytHref;
+  renderAwardBtns();
+  hideIframeTitleSpoiler();
+}
+
+function renderAwardBtns() {
+  const wrap = document.getElementById('awardBtns');
+  wrap.innerHTML = '';
+  const pts = Number(document.getElementById('awardPointsSel').value) || 10;
+  document.getElementById('awardPtsLabel').textContent = `클릭 시 [음악퀴즈] +${pts}점`;
+  state.teams.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-dark btn-sm';
+    b.textContent = `${t.name} +${pts}`;
+    b.addEventListener('click', () => {
+      t.scores.music = (Number(t.scores.music) || 0) + pts;
+      state.doneSongs[selectedSongId] = true;
+      saveState(); playSFX('ding');
+      toast(`🎉 ${t.name} +${pts}점 부여!`);
+      renderSongList(); renderQuickSelect(); renderStage(); renderScoreboard();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+// Quiz Controls
+document.getElementById('awardPointsSel').addEventListener('change', renderAwardBtns);
+document.getElementById('playCutBtn').addEventListener('click', () => playSongSegment(Number(getSong(selectedSongId).cutSec) + extraCutSec));
+document.getElementById('playPlusBtn').addEventListener('click', () => { extraCutSec += 1; renderStage(); playSongSegment(Number(getSong(selectedSongId).cutSec) + extraCutSec); });
+document.getElementById('playFullBtn').addEventListener('click', () => playSongSegment(null));
+document.getElementById('stopBtn').addEventListener('click', () => stopPlayback(true));
+document.getElementById('unmaskTapBtn').addEventListener('click', () => { videoShown = true; renderStage(); toast('유튜브 플레이어의 재생 버튼을 직접 눌러주세요'); });
+document.getElementById('revealBtn').addEventListener('click', () => {
+  revealedIds[selectedSongId] = true; state.doneSongs[selectedSongId] = true;
+  saveState(); playSFX('fanfare'); renderSongList(); renderQuickSelect(); renderStage();
+});
+document.getElementById('toggleVideoBtn').addEventListener('click', () => { videoShown = !videoShown; renderStage(); });
+document.getElementById('toggleDoneBtn').addEventListener('click', () => {
+  state.doneSongs[selectedSongId] = !state.doneSongs[selectedSongId];
+  saveState(); renderSongList(); renderQuickSelect(); renderStage();
+});
+document.getElementById('resetDoneBtn').addEventListener('click', () => {
+  if (!confirm('출제 완료 표시를 모두 초기화할까요?')) return;
+  state.doneSongs = {}; revealedIds = {}; saveState();
+  renderSongList(); renderQuickSelect(); renderStage();
+});
+document.getElementById('prevSongBtn').addEventListener('click', () => {
+  const list = filteredSongs(); const idx = list.findIndex(s => s.id === selectedSongId);
+  if (list.length) selectSong(list[(idx - 1 + list.length) % list.length].id);
+});
+document.getElementById('nextSongBtn').addEventListener('click', () => {
+  const list = filteredSongs(); const idx = list.findIndex(s => s.id === selectedSongId);
+  if (list.length) selectSong(list[(idx + 1) % list.length].id);
+});
+
+// Local MP3 fallback
+document.getElementById('localFileInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (localAudioUrls[selectedSongId]) URL.revokeObjectURL(localAudioUrls[selectedSongId]);
+  localAudioUrls[selectedSongId] = URL.createObjectURL(f);
+  toast(`💾 로컬 음원 연결: ${f.name}`);
+  renderSongList(); e.target.value = '';
+});
+
+// Edit song modal
+function extractYtId(val) {
+  const s = val.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : s;
+}
+document.getElementById('editSongBtn').addEventListener('click', () => {
+  const song = getSong(selectedSongId);
+  document.getElementById('editYtInput').value = song.videoId || '';
+  document.getElementById('editStartInput').value = song.startSec || 0;
+  document.getElementById('editCutInput').value = song.cutSec;
+  document.getElementById('editModal').classList.add('open');
+});
+document.getElementById('editCancelBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+document.getElementById('editResetBtn').addEventListener('click', () => {
+  delete state.songOverrides[selectedSongId]; saveState();
+  document.getElementById('editModal').classList.remove('open');
+  selectSong(selectedSongId); toast('기본값 복원 완료');
+});
+document.getElementById('editSaveBtn').addEventListener('click', () => {
+  state.songOverrides[selectedSongId] = {
+    videoId: extractYtId(document.getElementById('editYtInput').value),
+    startSec: Math.max(0, Number(document.getElementById('editStartInput').value) || 0),
+    cutSec: Math.max(0.5, Number(document.getElementById('editCutInput').value) || 2),
+  };
+  saveState(); document.getElementById('editModal').classList.remove('open');
+  selectSong(selectedSongId); toast('곡 설정 저장 완료');
+});
+
+// Scoreboard
+function getRankedTeams() {
+  const ranked = state.teams.map(t => ({ ...t, total: teamTotal(t) })).sort((a, b) => b.total - a.total);
+  let lastScore = null, lastRank = 0;
+  return ranked.map((t, idx) => {
+    const rank = t.total === lastScore ? lastRank : idx + 1;
+    lastScore = t.total; lastRank = rank;
+    return { ...t, rank };
+  });
+}
+
+function renderScoreboard() {
+  const ranked = getRankedTeams();
+  const rankById = {};
+  ranked.forEach(r => rankById[r.id] = r.rank);
+
+  // Leaderboard cards / mobile horizontal strip
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = '';
+  ranked.forEach(t => {
+    const isFirst = t.rank === 1 && t.total > 0;
+    const card = document.createElement('div');
+    card.className = 'lb-card' + (isFirst ? ' first' : '');
+    card.innerHTML = `
+      <div class="lb-rank"><span>${isFirst ? '👑 1위' : t.rank + '위'}</span></div>
+      <div class="lb-name">${escapeHtml(t.name)}</div>
+      <div class="lb-score">${t.total}<span style="font-size:12px; font-weight:600; color:var(--muted);"> 점</span></div>
+      ${isFirst ? '<div class="lb-perk">🎁 우선 추첨권</div>' : ''}
+    `;
+    lb.appendChild(card);
+  });
+
+  // Mobile Category Pills + Vertical Cards
+  const pillWrap = document.getElementById('mobileCatPills');
+  pillWrap.innerHTML = '';
+  CATEGORIES.forEach(c => {
+    const p = document.createElement('button');
+    p.className = 'pill gold' + (mobileScoreCat === c.key ? ' active' : '');
+    p.textContent = c.label;
+    p.addEventListener('click', () => { mobileScoreCat = c.key; renderScoreboard(); });
+    pillWrap.appendChild(p);
+  });
+
+  const mWrap = document.getElementById('mobileTeamCards');
+  mWrap.innerHTML = '';
+  state.teams.forEach(t => {
+    const rk = rankById[t.id];
+    const total = teamTotal(t);
+    const isFirst = rk === 1 && total > 0;
+    const catVal = Number(t.scores[mobileScoreCat]) || 0;
+    const card = document.createElement('div');
+    card.className = 'm-team-card' + (isFirst ? ' first' : '');
+    card.innerHTML = `
+      <div class="m-team-top">
+        <span class="m-rank-pill">${isFirst ? '👑 1위' : rk + '위'}</span>
+        <input class="team-name-input m-team-name" value="${escapeAttr(t.name)}" data-team="${t.id}">
+        <div class="m-team-scores">
+          <div class="m-cat-val">${catVal}점</div>
+          <div class="m-total-val">총점 ${total}점</div>
+        </div>
+      </div>
+      <div class="m-btn-grid">
+        <button class="m-score-btn neg" data-team="${t.id}" data-d="-5">-5</button>
+        <button class="m-score-btn pos" data-team="${t.id}" data-d="5">+5</button>
+        <button class="m-score-btn pos" data-team="${t.id}" data-d="10">+10</button>
+        <button class="m-score-btn big" data-team="${t.id}" data-d="20">+20</button>
+      </div>
+    `;
+    card.querySelector('.m-team-name').addEventListener('change', ev => {
+      t.name = ev.target.value.trim() || t.name;
+      saveState(); renderScoreboard(); renderAwardBtns();
+    });
+    card.querySelectorAll('.m-score-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.d);
+        t.scores[mobileScoreCat] = (Number(t.scores[mobileScoreCat]) || 0) + d;
+        saveState();
+        if (d > 0) playSFX('ding');
+        renderScoreboard();
+      });
+    });
+    mWrap.appendChild(card);
+  });
+
+  // Desktop Table
+  const tbody = document.getElementById('scoreBody');
+  tbody.innerHTML = '';
+  state.teams.forEach(t => {
+    const tr = document.createElement('tr');
+    const rk = rankById[t.id];
+    let cells = `
+      <td style="font-weight:900; color:${rk === 1 ? 'var(--gold-2)' : 'var(--muted)'}; font-size:15px;">${rk}위</td>
+      <td><input class="team-name-input" value="${escapeAttr(t.name)}" data-team="${t.id}"></td>
+    `;
+    CATEGORIES.forEach(c => {
+      const val = Number(t.scores[c.key]) || 0;
+      cells += `
+        <td>
+          <div class="cell-ctrl">
+            <input class="score-num-input" type="number" value="${val}" data-team="${t.id}" data-cat="${c.key}">
+            <div class="mini-btns">
+              <button class="mini-btn neg" data-team="${t.id}" data-cat="${c.key}" data-d="-5">-5</button>
+              <button class="mini-btn" data-team="${t.id}" data-cat="${c.key}" data-d="5">+5</button>
+              <button class="mini-btn" data-team="${t.id}" data-cat="${c.key}" data-d="10">+10</button>
+              <button class="mini-btn" data-team="${t.id}" data-cat="${c.key}" data-d="20">+20</button>
+            </div>
+          </div>
+        </td>
+      `;
+    });
+    cells += `<td class="total-cell">${teamTotal(t)}</td>`;
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('.team-name-input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const t = state.teams.find(x => x.id === Number(inp.dataset.team));
+      if (t) { t.name = inp.value.trim() || t.name; saveState(); renderScoreboard(); renderAwardBtns(); }
+    });
+  });
+  tbody.querySelectorAll('.score-num-input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const t = state.teams.find(x => x.id === Number(inp.dataset.team));
+      if (t) { t.scores[inp.dataset.cat] = Number(inp.value) || 0; saveState(); renderScoreboard(); }
+    });
+  });
+  tbody.querySelectorAll('.mini-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const t = state.teams.find(x => x.id === Number(b.dataset.team));
+      if (t) { t.scores[b.dataset.cat] = (Number(t.scores[b.dataset.cat]) || 0) + Number(b.dataset.d); saveState(); renderScoreboard(); }
+    });
+  });
+
+  renderBigBoard();
+}
+
+function renderBigBoard() {
+  const ranked = getRankedTeams();
+  const wrap = document.getElementById('bigBoard');
+  wrap.innerHTML = '';
+  ranked.forEach(t => {
+    const isFirst = t.rank === 1 && t.total > 0;
+    const row = document.createElement('div');
+    row.className = 'big-row' + (isFirst ? ' first' : '');
+    row.innerHTML = `
+      <div class="big-rank">${isFirst ? '👑' : t.rank + '위'}</div>
+      <div class="big-name">${escapeHtml(t.name)}</div>
+      <div class="big-score">${t.total}점</div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+document.getElementById('addTeamBtn').addEventListener('click', () => {
+  if (state.teams.length >= 8) { toast('최대 8팀까지 가능합니다.'); return; }
+  const nextId = Math.max(0, ...state.teams.map(t => t.id)) + 1;
+  state.teams.push({ id: nextId, name: `${state.teams.length + 1}팀`, scores: { music: 0, ajae: 0, draw: 0, personal: 0, bonus: 0 } });
+  saveState(); renderScoreboard(); renderAwardBtns();
+});
+document.getElementById('remTeamBtn').addEventListener('click', () => {
+  if (state.teams.length <= 2) { toast('최소 2팀이 필요합니다.'); return; }
+  state.teams.pop(); saveState(); renderScoreboard(); renderAwardBtns();
+});
+document.getElementById('resetScoreBtn').addEventListener('click', () => {
+  if (!confirm('모든 팀 점수를 0점으로 초기화할까요?')) return;
+  state.teams.forEach(t => CATEGORIES.forEach(c => t.scores[c.key] = 0));
+  saveState(); renderScoreboard(); toast('점수 초기화 완료');
+});
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = '화성센터_2026_송년회_점수백업.json'; a.click();
+});
+document.getElementById('importInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      if (Array.isArray(p.teams)) { state = p; saveState(); renderScoreboard(); renderSongList(); renderQuickSelect(); renderStage(); renderCueList(); toast('복원 완료'); }
+    } catch { toast('잘못된 JSON 파일'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+document.getElementById('bigBoardBtn').addEventListener('click', () => { renderBigBoard(); document.getElementById('bigOverlay').classList.add('open'); });
+document.getElementById('bigCloseBtn').addEventListener('click', () => document.getElementById('bigOverlay').classList.remove('open'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.getElementById('bigOverlay').classList.remove('open'); document.getElementById('editModal').classList.remove('open'); }
+});
+
+// Cue sheet
+function renderCueList() {
+  const wrap = document.getElementById('cueList'); wrap.innerHTML = '';
+  CUE_ITEMS.forEach(([time, text], i) => {
+    const done = Boolean(state.cueDone[i]);
+    const div = document.createElement('div');
+    div.className = 'cue-item' + (done ? ' checked' : '');
+    div.innerHTML = `
+      <input type="checkbox" ${done ? 'checked' : ''} style="width:20px; height:20px; cursor:pointer; flex-shrink:0;">
+      <div class="cue-time">${time}</div>
+      <div style="flex:1; font-size:13.5px;">${text}</div>
+    `;
+    div.querySelector('input').addEventListener('change', ev => { state.cueDone[i] = ev.target.checked; saveState(); renderCueList(); });
+    wrap.appendChild(div);
+  });
+}
+document.getElementById('resetCueBtn').addEventListener('click', () => { state.cueDone = {}; saveState(); renderCueList(); });
+
+// Timer
+let timerSec = 60, timerDefault = 60, timerInt = null;
+function fmtTime(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function updateTimer() { document.getElementById('timerDisplay').textContent = fmtTime(timerSec); }
+document.querySelectorAll('#tab-cue .pill[data-sec]').forEach(p => {
+  p.addEventListener('click', () => { clearInterval(timerInt); timerInt = null; timerDefault = Number(p.dataset.sec); timerSec = timerDefault; updateTimer(); });
+});
+document.getElementById('timerStartBtn').addEventListener('click', () => {
+  if (timerInt) return;
+  timerInt = setInterval(() => {
+    if (timerSec <= 0) { clearInterval(timerInt); timerInt = null; playSFX('chime'); toast('⏰ 시간 종료!'); return; }
+    timerSec--; updateTimer();
+  }, 1000);
+});
+document.getElementById('timerPauseBtn').addEventListener('click', () => { clearInterval(timerInt); timerInt = null; });
+document.getElementById('timerResetBtn').addEventListener('click', () => { clearInterval(timerInt); timerInt = null; timerSec = timerDefault; updateTimer(); });
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function escapeAttr(s) { return escapeHtml(s); }
+
+renderSongList(); renderQuickSelect(); renderStage(); renderScoreboard(); renderCueList(); updateTimer();
+</script>
+</body>
+</html>
